@@ -156,3 +156,11 @@ def test_router_stream_yields_chunks_and_falls_back_on_error() -> None:
     chunks = list(router.stream(LLMRequest(prompt="explain bug"), tier=TaskTier.REASONING))
     assert chunks == ["hello", "streaming", "world"]
     assert router.get_metrics().fallback_count == 1
+
+def test_router_stream_router_stream_fast_tier() -> None:
+    fast = FakeProvider(name='groq', reply='fast stream')
+    reasoning = FakeProvider(name='gemini', reply='deep stream')
+    router = LLMRouter(fast_provider=fast, reasoning_provider=reasoning)
+
+    chunks = list(router.stream(LLMRequest(prompt='hi'), tier=TaskTier.FAST))
+    assert chunks == ['fast', 'stream']

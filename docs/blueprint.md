@@ -74,7 +74,7 @@ sequenceDiagram
 
 ## 5. Milestone Checklist (Hybrid Learn Mode)
 
-- [ ] **Milestone 1 — Typed LLM Backbone:** `LLMProvider` ABC + `LLMRouter` tier routing, failover & token accounting (`pytest` + `mypy --strict`).
+- [x] **Milestone 1 — Typed LLM Backbone:** `LLMProvider` ABC + `LLMRouter` tier routing, failover & token accounting (`pytest` + `mypy --strict`).
 - [ ] **Milestone 2 — Codebase RAG:** Python AST chunker + Hybrid (BM25 + Vector) retrieval scoring & token-budget context pruner.
 - [ ] **Milestone 3 — LangGraph Batch Triage:** `StateGraph` nodes, conditional edges, structured `RootCauseBrief` synthesis + SQLite store.
 - [ ] **Milestone 4 — Live FastAPI Copilot:** REST + streaming SSE debugging endpoints & dependency injection.
