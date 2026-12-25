@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "bug-triage-platform"
 version = "0.1.0"
 description = "Batch LangGraph incident triage, Hybrid AST RAG, and streaming FastAPI copilot"
-readme = "blueprint.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7.0",
