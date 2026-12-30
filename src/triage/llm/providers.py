@@ -20,7 +20,7 @@ class GeminiProvider(LLMProvider):
 
     def __init__(
         self,
-        model_name: str = "gemini-2.5-flash",
+        model_name: str = "gemini-3.5-flash-lite",
         api_key: str | None = None,
     ) -> None:
         resolved_key = api_key or os.getenv("GEMINI_API_KEY")
