@@ -34,8 +34,9 @@ Evaluated live across `benchmarks/sample_repo/` + `benchmarks/bugs_15.json` usin
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `zero_shot` | 15 | 15/15 | 100.0% | 100.0% | 1303.6 | 10387.3 | 2 |
 | `cot` | 15 | 14/15 | 100.0% | 100.0% | 1282.9 | 10840.7 | 10 |
+| `few_shot` | 15 | 13/15 | 100.0% | 100.0% | 1088.8 | 6967.8 | 27 |
 
-> **Observability note:** Across the 30 live bugs above (`90` LLM calls), `LLMRouter` absorbed **12 live upstream `429` rate-limit failovers** between Groq and Gemini without failing a single pipeline run. On the single `cot` case where both free-tier providers throttled simultaneously, `TriagePipeline` degraded gracefully to deterministic Hybrid AST RAG localization.
+> **Observability note:** Across all 45 live benchmark runs (`135` LLM calls), `LLMRouter` absorbed **39 live upstream `429` rate-limit failovers** between Groq and Gemini without failing a single pipeline run. On the 3 cases (`1` `cot`, `2` `few_shot`) where both free-tier providers throttled simultaneously, `TriagePipeline` degraded gracefully to deterministic Hybrid AST RAG localization.
 
 ## Getting Started
 
