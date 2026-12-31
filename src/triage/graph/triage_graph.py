@@ -4,6 +4,8 @@ r"""LangGraph StateGraph pipeline for automated batch bug triage.
     START -> extract_query -> retrieve --(conditional)--> prune -> synthesize -> END
                                       \--(0 chunks)----> no_context_fallback -> END
 """
+from langgraph.graph import END, START, StateGraph
+
 import json
 from typing import Any
 
@@ -13,7 +15,6 @@ from triage.rag.retriever import HybridRetriever
 from triage.rag.pruner import ContextPruner
 from triage.graph.models import TriageState, BugReport, RootCauseBrief
 
-from langgraph.graph import END, START, StateGraph
 
 class TriagePipeline:
     """5-node LangGraph StateGraph for bug triage."""
