@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bug-triage-config
+data:
+  TRIAGE_REPO_PATH: "/app/benchmarks/sample_repo"
+  TRIAGE_DB_PATH: "/app/data/triage.db"

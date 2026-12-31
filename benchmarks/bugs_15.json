@@ -1,0 +1,122 @@
+[
+  {
+    "incident_id": "BUG-01",
+    "title": "Duplicate credit card charges on retry",
+    "description": "Customers are charged twice when double-clicking Pay on slow connections in charge_card.",
+    "stack_trace": "payments/processor.py in charge_card",
+    "expected_file": "payments/processor.py",
+    "expected_symbol": "charge_card"
+  },
+  {
+    "incident_id": "BUG-02",
+    "title": "Refund off-by-one cent rounding error",
+    "description": "Partial refunds with fractional discount_percent lose 1 cent due to float truncation.",
+    "stack_trace": "AssertionError in calculate_refund: expected 833, got 832",
+    "expected_file": "payments/processor.py",
+    "expected_symbol": "calculate_refund"
+  },
+  {
+    "incident_id": "BUG-03",
+    "title": "Coupon discount produces negative order total",
+    "description": "Applying a $50 coupon to a $20 cart results in a -$30 subtotal in apply_coupon.",
+    "stack_trace": "ValueError: Stripe rejects negative amount -3000",
+    "expected_file": "orders/checkout.py",
+    "expected_symbol": "apply_coupon"
+  },
+  {
+    "incident_id": "BUG-04",
+    "title": "Checkout total ignores item quantity",
+    "description": "Ordering 5 units of an item only charges for 1 unit in finalize_checkout.",
+    "stack_trace": "orders/checkout.py in finalize_checkout",
+    "expected_file": "orders/checkout.py",
+    "expected_symbol": "finalize_checkout"
+  },
+  {
+    "incident_id": "BUG-05",
+    "title": "Order locks stay stuck forever after worker crash",
+    "description": "Expired locks in _ACTIVE_LOCKS are never cleared, blocking all retries for that order.",
+    "stack_trace": "OrderLockTimeoutError after acquire_order_lock returned False",
+    "expected_file": "orders/locks.py",
+    "expected_symbol": "acquire_order_lock"
+  },
+  {
+    "incident_id": "BUG-06",
+    "title": "Valid JWTs rejected while expired tokens pass",
+    "description": "Freshly issued auth tokens fail validation immediately in validate_jwt_claims.",
+    "stack_trace": "401 Unauthorized after validate_jwt_claims returned False",
+    "expected_file": "auth/jwt_tokens.py",
+    "expected_symbol": "validate_jwt_claims"
+  },
+  {
+    "incident_id": "BUG-07",
+    "title": "Lowercase bearer Authorization header rejected behind Nginx",
+    "description": "HTTP/2 reverse proxy lowercases 'bearer <jwt>' and parse_bearer_header raises ValueError.",
+    "stack_trace": "ValueError: Invalid Authorization header in parse_bearer_header",
+    "expected_file": "auth/jwt_tokens.py",
+    "expected_symbol": "parse_bearer_header"
+  },
+  {
+    "incident_id": "BUG-08",
+    "title": "RateLimiter allows one extra request past max_requests",
+    "description": "With max_requests=100, clients successfully make 101 requests before being throttled.",
+    "stack_trace": "auth/rate_limit.py in RateLimiter.allow_request",
+    "expected_file": "auth/rate_limit.py",
+    "expected_symbol": "RateLimiter.allow_request"
+  },
+  {
+    "incident_id": "BUG-09",
+    "title": "Negative order quantity increases warehouse stock",
+    "description": "Passing quantity=-5 to reserve_stock adds 5 phantom units to stock_map.",
+    "stack_trace": "inventory/stock.py in reserve_stock",
+    "expected_file": "inventory/stock.py",
+    "expected_symbol": "reserve_stock"
+  },
+  {
+    "incident_id": "BUG-10",
+    "title": "Order cancellation wipes out existing SKU inventory",
+    "description": "Calling release_stock for 2 cancelled items resets total stock to 2 instead of incrementing.",
+    "stack_trace": "inventory/stock.py in release_stock",
+    "expected_file": "inventory/stock.py",
+    "expected_symbol": "release_stock"
+  },
+  {
+    "incident_id": "BUG-11",
+    "title": "Express shipping incorrectly billed as $0 on large orders",
+    "description": "Customers selecting express delivery get free shipping when subtotal exceeds free_threshold_cents.",
+    "stack_trace": "shipping/calculator.py in compute_shipping_cents",
+    "expected_file": "shipping/calculator.py",
+    "expected_symbol": "compute_shipping_cents"
+  },
+  {
+    "incident_id": "BUG-12",
+    "title": "Customer receipts sent to previous buyers' email addresses",
+    "description": "Each call to build_receipt_recipients appends onto a shared list, leaking emails across users.",
+    "stack_trace": "notifications/email_sender.py in build_receipt_recipients",
+    "expected_file": "notifications/email_sender.py",
+    "expected_symbol": "build_receipt_recipients"
+  },
+  {
+    "incident_id": "BUG-13",
+    "title": "Stripe webhooks fail verification when header has v1= prefix",
+    "description": "verify_webhook_signature rejects valid Stripe signatures and uses non-constant-time comparison.",
+    "stack_trace": "webhooks/stripe_handler.py in verify_webhook_signature",
+    "expected_file": "webhooks/stripe_handler.py",
+    "expected_symbol": "verify_webhook_signature"
+  },
+  {
+    "incident_id": "BUG-14",
+    "title": "SessionStore OOM memory leak under sustained traffic",
+    "description": "put_session ignores max_size and never evicts old sessions, growing memory until pod OOMKill.",
+    "stack_trace": "cache/session_store.py in SessionStore.put_session",
+    "expected_file": "cache/session_store.py",
+    "expected_symbol": "SessionStore.put_session"
+  },
+  {
+    "incident_id": "BUG-15",
+    "title": "Mutating fetched session dict corrupts cached user permissions",
+    "description": "Caller modifies dict returned by get_session, accidentally persisting temporary flags in cache.",
+    "stack_trace": "cache/session_store.py in SessionStore.get_session",
+    "expected_file": "cache/session_store.py",
+    "expected_symbol": "SessionStore.get_session"
+  }
+]
