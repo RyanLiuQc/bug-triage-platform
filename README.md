@@ -36,7 +36,10 @@ Evaluated live across `benchmarks/sample_repo/` + `benchmarks/bugs_15.json` usin
 | `cot` | 15 | 14/15 | 100.0% | 100.0% | 1282.9 | 10840.7 | 10 |
 | `few_shot` | 15 | 13/15 | 100.0% | 100.0% | 1088.8 | 6967.8 | 27 |
 
-> **Observability note:** Across all 45 live benchmark runs (`135` LLM calls), `LLMRouter` absorbed **39 live upstream `429` rate-limit failovers** between Groq and Gemini without failing a single pipeline run. On the 3 cases (`1` `cot`, `2` `few_shot`) where both free-tier providers throttled simultaneously, `TriagePipeline` degraded gracefully to deterministic Hybrid AST RAG localization.
+> **Observability & methodology notes:**
+> - Across all 45 live benchmark runs (`135` LLM calls), `LLMRouter` absorbed **39 live upstream `429` rate-limit failovers** between Groq and Gemini without failing a single pipeline run. On the 3 cases (`1` `cot`, `2` `few_shot`) where both free-tier providers throttled simultaneously, `TriagePipeline` degraded gracefully to deterministic Hybrid AST RAG localization.
+> - `few_shot`'s lower average latency and token count vs. `zero_shot` is an artifact of its `27` failovers onto faster Groq and `2` dual-provider throttles (`13/15` LLM OK), not a smaller prompt.
+> - `benchmarks/bugs_15.json` is a controlled 10-file suite containing realistic stack traces/symbols, and `run_eval.py` / `server.py` default to `HashEmbedder` for zero-cost reproducibility (`GeminiEmbedder` is implemented behind the same `Embedder` ABC in `src/triage/rag/index.py` for semantic-heavy repos without stack traces).
 
 ## Getting Started
 
