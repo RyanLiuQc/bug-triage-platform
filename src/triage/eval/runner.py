@@ -38,6 +38,7 @@ class StrategyReport(BaseModel):
 
     strategy: str
     total_cases: int = Field(ge=0)
+    llm_ok_count: int = Field(default=0, ge=0)
     hit_at_1: float = Field(ge=0.0, le=1.0)
     hit_at_3: float = Field(ge=0.0, le=1.0)
     avg_tokens_per_bug: float = Field(ge=0.0)
@@ -59,6 +60,7 @@ def run_benchmark(
     *,
     top_k: int = 5,
     token_budget: int = 1000,
+    delay_seconds: float = 0.0,
 ) -> list[StrategyReport]:
     """Evaluate each strategy on identical cases using a fresh LLMRouter per strategy."""
     reports: list[StrategyReport] = []
@@ -69,22 +71,30 @@ def run_benchmark(
 
         hits_1 = 0
         hits_3 = 0
-        start_time = time.perf_counter()
+        llm_ok = 0
+        elapsed_ms = 0.0
 
-        for case in cases:
+        for idx, case in enumerate(cases):
+            t0 = time.perf_counter()
             brief = pipeline.run(
                 case.to_bug_report(),
                 top_k=top_k,
                 token_budget=token_budget,
                 strategy=strategy,
             )
+            elapsed_ms += (time.perf_counter() - t0) * 1000.0
+            if not brief.root_cause.startswith("Synthesis failed") and brief.confidence > 0.0:
+                llm_ok += 1
+
             top_files = brief.suspect_files[:3]
             if top_files and top_files[0] == case.expected_file:
                 hits_1 += 1
             if case.expected_file in top_files:
                 hits_3 += 1
 
-        elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+            if delay_seconds > 0.0 and idx < len(cases) - 1:
+                time.sleep(delay_seconds)
+
         metrics = router.get_metrics()
         total_tokens = metrics.total_prompt_tokens + metrics.total_completion_tokens
         n = max(1, len(cases))
@@ -93,6 +103,7 @@ def run_benchmark(
             StrategyReport(
                 strategy=strategy,
                 total_cases=len(cases),
+                llm_ok_count=llm_ok,
                 hit_at_1=hits_1 / n,
                 hit_at_3=hits_3 / n,
                 avg_tokens_per_bug=total_tokens / n,
@@ -106,12 +117,12 @@ def run_benchmark(
 def format_markdown_table(reports: list[StrategyReport]) -> str:
     """Format StrategyReports into a resume/README-ready Markdown comparison table."""
     lines = [
-        "| Strategy | Cases | Hit@1 | Hit@3 | Avg Tokens/Bug | Avg Latency (ms) | Fallbacks |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Strategy | Cases | LLM OK | Hit@1 | Hit@3 | Avg Tokens/Bug | Avg Latency (ms) | Fallbacks |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in reports:
         lines.append(
-            f"| `{r.strategy}` | {r.total_cases} | {r.hit_at_1:.1%} | {r.hit_at_3:.1%} "
+            f"| `{r.strategy}` | {r.total_cases} | {r.llm_ok_count}/{r.total_cases} | {r.hit_at_1:.1%} | {r.hit_at_3:.1%} "
             f"| {r.avg_tokens_per_bug:.1f} | {r.avg_latency_ms:.1f} | {r.fallback_count} |"
         )
     return "\n".join(lines)

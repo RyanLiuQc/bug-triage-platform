@@ -90,7 +90,7 @@ class OpenAICompatibleProvider(LLMProvider):
 
     def __init__(
         self,
-        model_name: str = "llama-3.3-70b-versatile",
+        model_name: str = "openai/gpt-oss-20b",
         api_key: str | None = None,
         base_url: str = "https://api.groq.com/openai/v1",
         name: str = "groq",
@@ -114,12 +114,15 @@ class OpenAICompatibleProvider(LLMProvider):
         return messages
 
     def generate(self, request: LLMRequest) -> LLMResponse:
+        is_reasoning_model = "gpt-oss" in self._model_name
+        effective_max_tokens = max(request.max_tokens, 512) if is_reasoning_model else request.max_tokens
         try:
             resp = self._client.chat.completions.create(
                 model=self._model_name,
                 messages=self._build_messages(request),
                 temperature=request.temperature,
-                max_tokens=request.max_tokens,
+                max_tokens=effective_max_tokens,
+                reasoning_effort="low" if is_reasoning_model else omit,
                 response_format=ResponseFormatJSONObject(type="json_object") if request.response_json else omit,
             )
         except OpenAIRateLimitError as exc:

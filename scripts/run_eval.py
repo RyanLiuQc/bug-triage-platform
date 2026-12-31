@@ -40,7 +40,8 @@ class _OfflineMockProvider(LLMProvider):
             ids = re.findall(r"ID:\s*([^\s|]+)", request.prompt)[:3]
             content = json.dumps({"relevant_ids": ids})
         elif request.response_json:
-            files = list(dict.fromkeys(re.findall(r"#\s*([^\s:]+)::", request.prompt)))[:3]
+            target_text = request.prompt.split("Now analyze the target bug below:", maxsplit=1)[-1]
+            files = list(dict.fromkeys(re.findall(r"#\s*([^\s:]+)::", target_text)))[:3]
             content = json.dumps(
                 {
                     "suspect_files": files,
@@ -67,6 +68,18 @@ def main() -> None:
     parser.add_argument("--repo", type=Path, default=Path("benchmarks/sample_repo"))
     parser.add_argument("--dataset", type=Path, default=Path("benchmarks/bugs_15.json"))
     parser.add_argument("--mock", action="store_true", help="Run offline with deterministic mock providers.")
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=0.0,
+        help="Seconds to pause between bugs to stay under free-tier RPM limits (e.g. 2.0).",
+    )
+    parser.add_argument(
+        "--strategies",
+        nargs="+",
+        default=["zero_shot", "cot", "few_shot"],
+        help="Prompt strategies to evaluate (subset of: zero_shot cot few_shot).",
+    )
     args = parser.parse_args()
 
     load_dotenv()
@@ -84,7 +97,13 @@ def main() -> None:
         fast = OpenAICompatibleProvider() if os.getenv("GROQ_API_KEY") else gemini
         return LLMRouter(fast_provider=fast, reasoning_provider=gemini)
 
-    reports = run_benchmark(cases=cases, retriever=retriever, router_factory=make_router)
+    reports = run_benchmark(
+        cases=cases,
+        retriever=retriever,
+        router_factory=make_router,
+        strategies=tuple(args.strategies),
+        delay_seconds=args.delay,
+    )
     print(format_markdown_table(reports))
 
 

@@ -15,6 +15,8 @@ from triage.rag.retriever import HybridRetriever
 from triage.rag.pruner import ContextPruner
 from triage.graph.models import TriageState, BugReport, RootCauseBrief
 
+from triage.eval.prompts import build_synthesis_prompt
+
 
 class TriagePipeline:
     """5-node LangGraph StateGraph for bug triage."""
@@ -45,7 +47,7 @@ class TriagePipeline:
         )
         try:
             response = self.router.generate(request, tier=TaskTier.FAST)
-            query = response.content.strip()
+            query = response.content.strip() or bug.as_text()
         except (ProviderError, AllProvidersFailedError):
             query = bug.as_text()
         return {"search_query": query}
@@ -82,17 +84,18 @@ class TriagePipeline:
     def _synthesize(self, state: TriageState) -> TriageState:
         bug = state["bug"]
         kept = state["prune_result"].kept_chunks
+        strategy = state["strategy"]
         evidence_ids = [scored_chunk.chunk.chunk_id for scored_chunk in kept]
         fallback_files = list(dict.fromkeys(sc.chunk.file_path for sc in kept)) # use dict to remove duplicates, same as using a set, but ordered
 
         code_context = "\n\n".join(f"# {sc.chunk.chunk_id} (lines {sc.chunk.start_line}-{sc.chunk.end_line})\n{sc.chunk.source}" 
                                    for sc in kept) # relevant code chunks
 
+        system_prompt, user_prompt = build_synthesis_prompt(bug, code_context, strategy)
+
         request = LLMRequest(
-            prompt=f"Bug Report:\n{bug.as_text()}\n\nRelevant Code:\n{code_context}", 
-            system_prompt=("Analyze the bug using the provided code. Respond strictly in JSON: "
-                '{"suspect_files": ["..."], "root_cause": "...", "suggested_fix": "...", "confidence": 0.0}'
-            ),
+            prompt=user_prompt, 
+            system_prompt=system_prompt,
             response_json=True,
         )
 

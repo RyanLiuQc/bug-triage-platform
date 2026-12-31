@@ -77,6 +77,6 @@ sequenceDiagram
 - [x] **Milestone 1 — Typed LLM Backbone:** `LLMProvider` ABC + `LLMRouter` tier routing, failover & token accounting (`pytest` + `mypy --strict`).
 - [x] **Milestone 2 — Codebase RAG:** Python AST chunker + Hybrid (BM25 + Vector) retrieval scoring & token-budget context pruner.
 - [x] **Milestone 3 — LangGraph Batch Triage:** `StateGraph` nodes, conditional edges, structured `RootCauseBrief` synthesis + SQLite store.
-- [ ] **Milestone 4 — Live FastAPI Copilot:** REST + streaming SSE debugging endpoints & dependency injection.
-- [ ] **Milestone 5 — Evals & Packaging:** Prompt strategy benchmark across 15 ground-truth bugs + Docker Compose & K8s manifests.
+- [x] **Milestone 4 — Live FastAPI Copilot:** REST + streaming SSE debugging endpoints & dependency injection.
+- [x] **Milestone 5 — Evals & Packaging:** Prompt strategy benchmark across 15 ground-truth bugs + Docker Compose & K8s manifests.
 
